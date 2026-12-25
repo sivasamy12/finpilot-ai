@@ -1,0 +1,38 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+with sync_playwright() as p:
+ b=p.chromium.launch()
+ t=b.new_page(viewport={'width':1280,'height':940})
+ t.set_default_timeout(3000)
+ t.on('pageerror',lambda err:print(err))
+ t.goto(Path('index.html').resolve().as_uri())
+ t.screenshot(path='dashboard.png')
+ assert t.locator('.tx').count()==10
+ t.click('#toggle')
+ t.click('#add')
+ t.fill('[name=name]','Uber')
+ t.fill('[name=amount]','120.35')
+ assert 'Travel' in t.inner_text('#hint')
+ t.click('#save')
+ t.select_option('.tx select','Bills')
+ t.reload()
+ t.click('#toggle')
+ assert t.input_value('.tx select')=='Bills'
+ t.click('#add')
+ t.fill('[name=name]','Uber')
+ assert 'Bills' in t.inner_text('#hint')
+ t.click('#close')
+ t.click('#edit')
+ t.fill('[name=limit]','110')
+ t.click('#save')
+ assert 'over budget' in t.inner_text('#budget')
+ t.click('#import')
+ t.set_input_files('[name=file]',dict(name='test.csv',mimeType='text/csv',buffer=b'date,description,amount\n2026-01-01,Salary,70000'))
+ t.click('#save')
+ t.wait_for_selector('.tx')
+ assert '70,000' in t.inner_text('#balance')
+ t.click('#toggle')
+ t.set_viewport_size({'width':375,'height':812})
+ print(t.evaluate('document.documentElement.scrollWidth'))
+ assert t.evaluate('document.documentElement.scrollWidth')==375
+ print('UI checks passed')

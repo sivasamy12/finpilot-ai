@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 with sync_playwright() as p:
- b=p.chromium.launch()
+ b=p.chromium.launch(channel='chrome')
  t=b.new_page(viewport={'width':1280,'height':940})
  t.set_default_timeout(3000)
  t.on('pageerror',lambda err:print(err))
